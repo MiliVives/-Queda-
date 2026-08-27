@@ -16,6 +16,7 @@ type Product = {
   umbral_alerta: number | null;
   category_id: string | null;
   ubicacion: Location | null;
+  fecha_vencimiento: string | null;
 };
 type Category = { id: string; nombre: string; es_predefinida: boolean };
 type OpenedRow = {

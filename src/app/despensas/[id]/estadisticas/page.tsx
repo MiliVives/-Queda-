@@ -1,12 +1,16 @@
 import { createClient } from "@/lib/supabase/server";
 import { iconForCategory } from "@/lib/category-icons";
+import { freshnessStatus } from "@/lib/expiration";
 
 export default async function EstadisticasPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const supabase = await createClient();
 
   const [{ data: products }, { data: categories }] = await Promise.all([
-    supabase.from("products").select("id, nombre, cantidad, unidad, umbral_alerta, category_id").eq("pantry_id", id),
+    supabase
+      .from("products")
+      .select("id, nombre, cantidad, unidad, umbral_alerta, category_id, fecha_vencimiento")
+      .eq("pantry_id", id),
     supabase.from("categories").select("id, nombre").or(`pantry_id.eq.${id},pantry_id.is.null`),
   ]);
 
@@ -15,6 +19,9 @@ export default async function EstadisticasPage({ params }: { params: Promise<{ i
 
   const sinStock = items.filter((p) => p.cantidad <= 0);
   const stockBajo = items.filter((p) => p.umbral_alerta != null && p.cantidad > 0 && p.cantidad <= p.umbral_alerta);
+
+  const vencidos = items.filter((p) => p.cantidad > 0 && freshnessStatus(p.fecha_vencimiento) === "vencido");
+  const porVencer = items.filter((p) => p.cantidad > 0 && freshnessStatus(p.fecha_vencimiento) === "consumir_pronto");
 
   const porCategoria = new Map<string, number>();
   for (const p of items) {
@@ -65,6 +72,37 @@ export default async function EstadisticasPage({ params }: { params: Promise<{ i
                 ) : (
                   <span className="rounded-full bg-warning-soft px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-warning">
                     Queda poco
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {(vencidos.length > 0 || porVencer.length > 0) && (
+        <div className="flex flex-col gap-2.5">
+          <div className="flex items-center gap-2 px-1">
+            <span className="h-4 w-1 rounded-full bg-warning" />
+            <h2 className="text-sm font-semibold text-ink">Vencimientos próximos</h2>
+          </div>
+          <div className="flex flex-col gap-2">
+            {[...vencidos, ...porVencer].map((p) => (
+              <div
+                key={p.id}
+                className="flex items-center justify-between rounded-2xl border border-border bg-surface px-4 py-3 shadow-sm shadow-black/[0.02]"
+              >
+                <span className="flex items-center gap-2 text-ink">
+                  <span>{iconForCategory(categoryById.get(p.category_id ?? ""))}</span>
+                  {p.nombre}
+                </span>
+                {p.cantidad > 0 && freshnessStatus(p.fecha_vencimiento) === "vencido" ? (
+                  <span className="rounded-full bg-danger-soft px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-danger">
+                    Venció
+                  </span>
+                ) : (
+                  <span className="rounded-full bg-warning-soft px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-warning">
+                    Vence pronto
                   </span>
                 )}
               </div>

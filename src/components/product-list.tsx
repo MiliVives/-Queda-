@@ -7,7 +7,8 @@ import { createClient } from "@/lib/supabase/client";
 import { iconForCategory } from "@/lib/category-icons";
 import type { Unit } from "@/lib/units";
 import { emojiForLocation, type Location } from "@/lib/location";
-import { PlusIcon, MinusIcon, SearchIcon, XIcon } from "@/components/icons";
+import { freshnessStatus } from "@/lib/expiration";
+import { PlusIcon, MinusIcon, SearchIcon, XIcon, CheckIcon } from "@/components/icons";
 
 type Product = {
   id: string;
@@ -17,6 +18,7 @@ type Product = {
   umbral_alerta: number | null;
   category_id: string | null;
   ubicacion: Location | null;
+  fecha_vencimiento: string | null;
 };
 
 type Category = { id: string; nombre: string; es_predefinida: boolean };
@@ -25,6 +27,13 @@ const SIN_CATEGORIA = "__sin_categoria__";
 
 function needsRestock(p: Product) {
   return p.cantidad <= 0 || (p.umbral_alerta != null && p.cantidad <= p.umbral_alerta);
+}
+
+// Para "unidad" el +/- instantáneo tiene sentido (contás de a uno). Para
+// peso/volumen, un +/-1 fijo no sirve (¿1 kg de golpe?) — ahí se pide la
+// cantidad exacta que se sumó o se consumió.
+function isDiscreteUnit(unidad: Unit) {
+  return unidad === "unidad";
 }
 
 export function ProductList({
@@ -42,6 +51,8 @@ export function ProductList({
   const [allProducts, setProducts] = useState(initialProducts);
   const [filter, setFilter] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const [adjusting, setAdjusting] = useState<{ id: string; sign: 1 | -1 } | null>(null);
+  const [adjustValue, setAdjustValue] = useState("");
 
   const products = onlyAlerts ? allProducts.filter(needsRestock) : allProducts;
 
@@ -125,6 +136,26 @@ export function ProductList({
     if (data != null) {
       setProducts((prev) => prev.map((p) => (p.id === product.id ? { ...p, cantidad: data } : p)));
     }
+  }
+
+  function startAdjust(product: Product, sign: 1 | -1) {
+    setAdjusting({ id: product.id, sign });
+    setAdjustValue("");
+  }
+
+  function cancelAdjust() {
+    setAdjusting(null);
+    setAdjustValue("");
+  }
+
+  function confirmAdjust(product: Product) {
+    const amount = Number(adjustValue);
+    if (!adjustValue || Number.isNaN(amount) || amount <= 0 || !adjusting) {
+      cancelAdjust();
+      return;
+    }
+    adjustCantidad(product, adjusting.sign * amount);
+    cancelAdjust();
   }
 
   if (products.length === 0) {
@@ -222,8 +253,23 @@ export function ProductList({
 
           <div className="flex flex-col gap-2">
             {group.items.map((p) => {
-              const low = p.umbral_alerta != null && p.cantidad <= p.umbral_alerta;
               const empty = p.cantidad <= 0;
+              const low = p.umbral_alerta != null && p.cantidad <= p.umbral_alerta;
+              const expiry = freshnessStatus(p.fecha_vencimiento);
+              const discrete = isDiscreteUnit(p.unidad);
+              const isAdjusting = adjusting?.id === p.id;
+
+              let badge: { text: string; className: string } | null = null;
+              if (empty) {
+                badge = { text: "Sin stock", className: "bg-danger-soft text-danger" };
+              } else if (expiry === "vencido") {
+                badge = { text: "Venció", className: "bg-danger-soft text-danger" };
+              } else if (low) {
+                badge = { text: "Queda poco", className: "bg-warning-soft text-warning" };
+              } else if (expiry === "consumir_pronto") {
+                badge = { text: "Vence pronto", className: "bg-warning-soft text-warning" };
+              }
+
               return (
                 <div
                   key={p.id}
@@ -238,13 +284,9 @@ export function ProductList({
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-medium text-ink">{p.nombre}</p>
-                      {empty ? (
-                        <span className="mt-0.5 inline-block rounded-full bg-danger-soft px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-danger">
-                          Sin stock
-                        </span>
-                      ) : low ? (
-                        <span className="mt-0.5 inline-block rounded-full bg-warning-soft px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-warning">
-                          Queda poco
+                      {badge ? (
+                        <span className={`mt-0.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${badge.className}`}>
+                          {badge.text}
                         </span>
                       ) : (
                         <span className="text-xs text-ink-muted">
@@ -255,22 +297,78 @@ export function ProductList({
                     </div>
                   </Link>
 
-                  <div className="flex shrink-0 items-center gap-1">
-                    <button
-                      onClick={() => adjustCantidad(p, -1)}
-                      aria-label={`Restar ${p.nombre}`}
-                      className="flex h-8 w-8 items-center justify-center rounded-full border border-border text-ink-muted active:bg-surface-muted"
-                    >
-                      <MinusIcon className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      onClick={() => adjustCantidad(p, 1)}
-                      aria-label={`Sumar ${p.nombre}`}
-                      className="flex h-8 w-8 items-center justify-center rounded-full border border-border text-ink-muted active:bg-surface-muted"
-                    >
-                      <PlusIcon className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
+                  {discrete ? (
+                    <div className="flex shrink-0 items-center gap-1">
+                      <button
+                        onClick={() => adjustCantidad(p, -1)}
+                        aria-label={`Restar ${p.nombre}`}
+                        className="flex h-8 w-8 items-center justify-center rounded-full border border-border text-ink-muted active:bg-surface-muted"
+                      >
+                        <MinusIcon className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        onClick={() => adjustCantidad(p, 1)}
+                        aria-label={`Sumar ${p.nombre}`}
+                        className="flex h-8 w-8 items-center justify-center rounded-full border border-border text-ink-muted active:bg-surface-muted"
+                      >
+                        <PlusIcon className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ) : isAdjusting ? (
+                    <div className="flex shrink-0 items-center gap-1">
+                      <span className="text-sm font-semibold text-ink-muted">{adjusting.sign === 1 ? "+" : "−"}</span>
+                      <input
+                        autoFocus
+                        type="number"
+                        inputMode="decimal"
+                        min={0}
+                        step="any"
+                        placeholder="0"
+                        value={adjustValue}
+                        onChange={(e) => setAdjustValue(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            confirmAdjust(p);
+                          } else if (e.key === "Escape") {
+                            cancelAdjust();
+                          }
+                        }}
+                        className="w-16 rounded-lg border border-border bg-page px-2 py-1.5 text-center text-sm text-ink outline-none focus:border-accent focus:ring-1 focus:ring-accent"
+                      />
+                      <button
+                        onClick={() => confirmAdjust(p)}
+                        aria-label="Confirmar"
+                        className="flex h-8 w-8 items-center justify-center rounded-full bg-brand text-brand-foreground"
+                      >
+                        <CheckIcon className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        onClick={cancelAdjust}
+                        aria-label="Cancelar"
+                        className="flex h-8 w-8 items-center justify-center rounded-full text-ink-muted"
+                      >
+                        <XIcon className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="flex shrink-0 items-center gap-1">
+                      <button
+                        onClick={() => startAdjust(p, -1)}
+                        aria-label={`Restar ${p.nombre}`}
+                        className="flex h-8 w-8 items-center justify-center rounded-full border border-border text-ink-muted active:bg-surface-muted"
+                      >
+                        <MinusIcon className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        onClick={() => startAdjust(p, 1)}
+                        aria-label={`Sumar ${p.nombre}`}
+                        className="flex h-8 w-8 items-center justify-center rounded-full border border-border text-ink-muted active:bg-surface-muted"
+                      >
+                        <PlusIcon className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  )}
                 </div>
               );
             })}

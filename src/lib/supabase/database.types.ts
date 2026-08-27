@@ -108,6 +108,7 @@ export type Database = {
           unidad: "unidad" | "g" | "kg" | "ml" | "l";
           umbral_alerta: number | null;
           ubicacion: "heladera" | "alacena" | null;
+          fecha_vencimiento: string | null;
           created_at: string;
           updated_at: string;
         };

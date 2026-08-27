@@ -15,7 +15,7 @@ export default async function EditarProductoPage({
   const [{ data: product }, { data: categories }, { data: opened }] = await Promise.all([
     supabase
       .from("products")
-      .select("id, nombre, category_id, cantidad, unidad, umbral_alerta, ubicacion")
+      .select("id, nombre, category_id, cantidad, unidad, umbral_alerta, ubicacion, fecha_vencimiento")
       .eq("id", productId)
       .eq("pantry_id", id)
       .single(),

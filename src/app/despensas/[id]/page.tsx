@@ -14,7 +14,7 @@ export default async function PantryHomePage({ params }: { params: Promise<{ id:
   const [{ data: products }, { data: categories }, { data: pantry }, { data: membership }] = await Promise.all([
     supabase
       .from("products")
-      .select("id, nombre, cantidad, unidad, umbral_alerta, category_id, ubicacion")
+      .select("id, nombre, cantidad, unidad, umbral_alerta, category_id, ubicacion, fecha_vencimiento")
       .eq("pantry_id", id),
     supabase
       .from("categories")

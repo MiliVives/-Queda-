@@ -8,7 +8,7 @@ export default async function ListaPage({ params }: { params: Promise<{ id: stri
   const [{ data: products }, { data: categories }] = await Promise.all([
     supabase
       .from("products")
-      .select("id, nombre, cantidad, unidad, umbral_alerta, category_id, ubicacion")
+      .select("id, nombre, cantidad, unidad, umbral_alerta, category_id, ubicacion, fecha_vencimiento")
       .eq("pantry_id", id),
     supabase
       .from("categories")

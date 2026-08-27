@@ -18,6 +18,7 @@ type ExistingProduct = {
   unidad: Unit;
   umbral_alerta: number | null;
   ubicacion: Location | null;
+  fecha_vencimiento: string | null;
 };
 
 export function ProductForm({
@@ -38,6 +39,7 @@ export function ProductForm({
   const [cantidad, setCantidad] = useState(product?.cantidad ?? 1);
   const [unidad, setUnidad] = useState<Unit>(product?.unidad ?? "unidad");
   const [ubicacion, setUbicacion] = useState<Location | null>(product?.ubicacion ?? null);
+  const [fechaVencimiento, setFechaVencimiento] = useState(product?.fecha_vencimiento ?? "");
   const [umbral, setUmbral] = useState(product?.umbral_alerta?.toString() ?? "");
   const [addingCategory, setAddingCategory] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState("");
@@ -84,6 +86,7 @@ export function ProductForm({
       cantidad,
       unidad,
       ubicacion,
+      fecha_vencimiento: fechaVencimiento || null,
       umbral_alerta: umbral.trim() === "" ? null : Number(umbral),
     };
 
@@ -277,6 +280,18 @@ export function ProductForm({
           ))}
         </div>
       </div>
+
+      <label className="flex flex-col gap-1.5">
+        <span className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+          Vence <span className="normal-case text-ink-muted/70">(la fecha del paquete, opcional)</span>
+        </span>
+        <input
+          type="date"
+          value={fechaVencimiento}
+          onChange={(e) => setFechaVencimiento(e.target.value)}
+          className="rounded-xl border border-border bg-surface px-3 py-3 text-base text-ink outline-none focus:border-accent focus:ring-1 focus:ring-accent"
+        />
+      </label>
 
       <label className="flex flex-col gap-1.5">
         <span className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
