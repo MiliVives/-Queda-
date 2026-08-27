@@ -1,0 +1,138 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --page: #f8efe1;
+  --surface: #ffffff;
+  --surface-muted: #f1e5d2;
+  --border: #e9dcc4;
+
+  --ink: #2b2118;
+  --ink-muted: #8a7d6c;
+
+  --brand: #1f3d2b;
+  --brand-soft: #dfeade;
+  --brand-foreground: #f8efe1;
+
+  --accent: #d9714e;
+  --accent-soft: #fbe3d6;
+  --accent-foreground: #fff8f2;
+
+  --danger: #b23b30;
+  --danger-soft: #f8dcd7;
+  --danger-foreground: #fff5f3;
+
+  --warning: #a9721a;
+  --warning-soft: #f6e6c3;
+  --warning-foreground: #3a2a06;
+
+  --success: #2f6b47;
+  --success-soft: #dcecdf;
+  --success-foreground: #f4faf5;
+
+  --shadow-color: 30 20% 15%;
+}
+
+:root:not([data-theme="light"]) {
+  @media (prefers-color-scheme: dark) {
+    --page: #17120e;
+    --surface: #221b16;
+    --surface-muted: #2a221b;
+    --border: #362c22;
+
+    --ink: #f3e9db;
+    --ink-muted: #a69888;
+
+    --brand: #4d8a68;
+    --brand-soft: #24352b;
+    --brand-foreground: #f3e9db;
+
+    --accent: #e08a63;
+    --accent-soft: #3a2a20;
+    --accent-foreground: #241209;
+
+    --danger: #e17c6d;
+    --danger-soft: #3d211d;
+    --danger-foreground: #fbe9e6;
+
+    --warning: #dcab52;
+    --warning-soft: #3a2f16;
+    --warning-foreground: #fbf0d9;
+
+    --success: #6fbb8d;
+    --success-soft: #1f3428;
+    --success-foreground: #eaf7ee;
+  }
+}
+
+:root[data-theme="dark"] {
+  --page: #17120e;
+  --surface: #221b16;
+  --surface-muted: #2a221b;
+  --border: #362c22;
+
+  --ink: #f3e9db;
+  --ink-muted: #a69888;
+
+  --brand: #4d8a68;
+  --brand-soft: #24352b;
+  --brand-foreground: #f3e9db;
+
+  --accent: #e08a63;
+  --accent-soft: #3a2a20;
+  --accent-foreground: #241209;
+
+  --danger: #e17c6d;
+  --danger-soft: #3d211d;
+  --danger-foreground: #fbe9e6;
+
+  --warning: #dcab52;
+  --warning-soft: #3a2f16;
+  --warning-foreground: #fbf0d9;
+
+  --success: #6fbb8d;
+  --success-soft: #1f3428;
+  --success-foreground: #eaf7ee;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter);
+  --display-serif: var(--font-fraunces);
+
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-border: var(--border);
+
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-foreground: var(--brand-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-foreground: var(--danger-foreground);
+
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-foreground: var(--warning-foreground);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-foreground: var(--success-foreground);
+}
+
+@utility display-serif {
+  font-family: var(--display-serif);
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+}
