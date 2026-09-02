@@ -7,6 +7,7 @@ import { iconForCategory } from "@/lib/category-icons";
 import { UNITS, type Unit } from "@/lib/units";
 import { LOCATIONS, type Location } from "@/lib/location";
 import { PlusIcon, TrashIcon, XIcon } from "@/components/icons";
+import { VoiceInputButton } from "@/components/voice-input-button";
 
 type CategoryOption = { id: string; nombre: string; es_predefinida: boolean };
 
@@ -125,15 +126,21 @@ export function ProductForm({
     <form onSubmit={handleSubmit} className="flex flex-col gap-6">
       <label className="flex flex-col gap-1.5">
         <span className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Nombre del producto</span>
-        <input
-          autoFocus
-          required
-          type="text"
-          placeholder="Ej: Leche entera"
-          value={nombre}
-          onChange={(e) => setNombre(e.target.value)}
-          className="rounded-xl border border-border bg-surface px-3 py-3 text-base text-ink outline-none focus:border-accent focus:ring-1 focus:ring-accent"
-        />
+        <div className="relative">
+          <input
+            autoFocus
+            required
+            type="text"
+            placeholder="Ej: Leche entera"
+            value={nombre}
+            onChange={(e) => setNombre(e.target.value)}
+            className="w-full rounded-xl border border-border bg-surface px-3 py-3 pr-12 text-base text-ink outline-none focus:border-accent focus:ring-1 focus:ring-accent"
+          />
+          <VoiceInputButton
+            onResult={(text) => setNombre(text)}
+            className="absolute top-1/2 right-2.5 h-8 w-8 -translate-y-1/2"
+          />
+        </div>
       </label>
 
       <div className="flex flex-col gap-1.5">

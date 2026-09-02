@@ -9,6 +9,7 @@ import type { Unit } from "@/lib/units";
 import { emojiForLocation, type Location } from "@/lib/location";
 import { freshnessStatus } from "@/lib/expiration";
 import { PlusIcon, MinusIcon, SearchIcon, XIcon, CheckIcon } from "@/components/icons";
+import { VoiceInputButton } from "@/components/voice-input-button";
 
 type Product = {
   id: string;
@@ -190,7 +191,7 @@ export function ProductList({
           placeholder="Buscar en la despensa..."
           className="w-full rounded-full border border-border bg-surface py-3 pr-10 pl-11 text-sm text-ink outline-none focus:border-accent focus:ring-1 focus:ring-accent"
         />
-        {search && (
+        {search ? (
           <button
             onClick={() => setSearch("")}
             aria-label="Limpiar búsqueda"
@@ -198,6 +199,11 @@ export function ProductList({
           >
             <XIcon className="h-4 w-4" />
           </button>
+        ) : (
+          <VoiceInputButton
+            onResult={(text) => setSearch(text)}
+            className="absolute top-1/2 right-2.5 h-7 w-7 -translate-y-1/2"
+          />
         )}
       </div>
 
